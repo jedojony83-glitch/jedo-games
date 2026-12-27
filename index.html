@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jedo Gameing | شحن ألعاب</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2c;
+      --accent: #00d4ff;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; min-height: 100vh; }
+    header { text-align: center; padding: 16px 0 22px; }
+    header h1 { font-size: 1.5rem; letter-spacing: 0.5px; color: var(--accent); }
+    header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .game-card {
+      border-radius: 14px;
+      padding: 16px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 112px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: transform 0.15s ease;
+    }
+    .game-card:active { transform: scale(0.96); }
+    .game-card.soon { opacity: 0.6; cursor: default; }
+    .game-card h3 { font-size: 0.85rem; font-weight: 700; line-height: 1.3; }
+    .badge {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      background: rgba(0,0,0,0.45);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+    .pkg-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pkg-btn {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+    .pkg-btn.selected { border-color: var(--accent); background: rgba(0,212,255,0.15); }
+    .pkg-price { display: block; color: var(--accent); font-weight: 700; margin-top: 4px; font-size: 0.8rem; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .bank-box {
+      margin-top: 14px;
+      background: rgba(0,212,255,0.08);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* لوحة الإدارة المدمجة */
+    .admin-wrap {
+      display: none;
+      max-width: 760px;
+      margin: 20px auto 0;
+      background: var(--card);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .admin-wrap.open { display: block; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .order { border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; background: #0f172a; }
+    .order.done { border-color: #22c55e; opacity: 0.85; }
+    .actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-done { background: #22c55e; color: #000; padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #ef4444; color: #fff; padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-sec { background: #1e293b; color: var(--text); padding: 8px 12px; border: 1px solid #334155; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    footer { text-align: center; margin-top: 28px; font-size: 0.75rem; color: var(--muted); }
+    footer button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.75rem; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jedo Gameing</h1>
+    <p>اختر اللعبة لإتمام الطلب فوراً</p>
+  </header>
+
+  <main class="grid" id="gamesGrid"></main>
+
+  <!-- نافذة الطلب -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">طلب شحن</h3>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="pkg-list" id="pkgList"></div>
+      <label for="playerId">معرف اللاعب (Player ID)</label>
+      <input type="text" id="playerId" placeholder="أدخل الـ ID" />
+      <div id="zoneWrap" style="display:none;">
+        <label for="zoneId">Zone ID</label>
+        <input type="text" id="zoneId" placeholder="أدخل Zone ID" />
+      </div>
+      <label for="trxRef">آخر 4 أرقام من رقم العملية (اختياري)</label>
+      <input type="text" id="trxRef" placeholder="مثال: 4821" />
+      <div class="bank-box" id="bankBox"></div>
+      <button class="submit-btn" id="submitOrder">حفظ الطلب وإرسال واتساب</button>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل دخول الإدارة -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>دخول الإدارة</h3>
+        <button class="close-btn" id="closeLogin">&times;</button>
+      </div>
+      <label for="passInput">كلمة السر</label>
+      <input type="password" id="passInput" placeholder="أدخل كلمة السر" />
+      <button class="submit-btn" id="loginBtn">دخول</button>
+    </div>
+  </div>
+
+  <!-- لوحة الإدارة -->
+  <section class="admin-wrap" id="adminPanel">
+    <div class="admin-top">
+      <h2>الطلبات المحفوظة</h2>
+      <button class="btn-sec" id="closeAdmin">إغلاق الإدارة</button>
+    </div>
+    <div id="ordersList"></div>
+  </section>
+
+  <footer>
+    <p>Jedo Gameing &bull; <button id="openAdminBtn" type="button">الإدارة</button></p>
+  </footer>
+
+  <script>
+    const JEDO_CONFIG = {
+      whatsapp: "249902735685",
+      bankak: { account: "8350971", name: "Ishaq Abdulaziz" },
+      adminPass: "jedo fon",
+      adminParam: "jedo-secret",
+      games: [
+        {
+          name: "PUBG Mobile",
+          tag: "UC فوري",
+          bg: "linear-gradient(135deg, #1d4ed8, #0f172a)",
+          needsZone: false,
+          packages: [
+            { name: "60 UC", price: "جنيه" },
+            { name: "325 UC", price: "جنيه" },
+            { name: "660 UC", price: "جنيه" },
+            { name: "1800 UC", price: "جنيه" }
+          ]
+        },
+        {
+          name: "Free Fire",
+          tag: "جواهر",
+          bg: "linear-gradient(135deg, #ea580c, #431407)",
+          needsZone: false,
+          packages: [
+            { name: "100 جوهرة", price: "جنيه" },
+            { name: "310 جوهرة", price: "جنيه" },
+            { name: "520 جوهرة", price: "جنيه" },
+            { name: "1060 جوهرة", price: "جنيه" }
+          ]
+        },
+        {
+          name: "Mobile Legends",
+          tag: "Diamonds",
+          bg: "linear-gradient(135deg, #7c3aed, #1e1b4b)",
+          needsZone: true,
+          packages: [
+            { name: "86 Diamonds", price: "جنيه" },
+            { name: "172 Diamonds", price: "جنيه" },
+            { name: "257 Diamonds", price: "جنيه" },
+            { name: "706 Diamonds", price: "جنيه" }
+          ]
+        },
+        {
+          name: "eFootball",
+          tag: "Coins",
+          bg: "linear-gradient(135deg, #059669, #064e3b)",
+          needsZone: false,
+          packages: [
+            { name: "130 Coins", price: "جنيه" },
+            { name: "300 Coins", price: "جنيه" },
+            { name: "1040 Coins", price: "جنيه" }
+          ]
+        },
+        {
+          name: "FC Mobile",
+          tag: "FC Points",
+          bg: "linear-gradient(135deg, #0284c7, #082f49)",
+          needsZone: false,
+          packages: [
+            { name: "100 Points", price: "جنيه" },
+            { name: "520 Points", price: "جنيه" },
+            { name: "1070 Points", price: "جنيه" }
+          ]
+        },
+        {
+          name: "قريباً",
+          tag: "Soon",
+          bg: "linear-gradient(135deg, #334155, #0f172a)",
+          comingSoon: true,
+          packages: []
+        }
+      ]
+    };
+
+    const grid = document.getElementById("gamesGrid");
+    const orderModal = document.getElementById("orderModal");
+    const loginModal = document.getElementById("loginModal");
+    const adminPanel = document.getElementById("adminPanel");
+    const modalTitle = document.getElementById("modalTitle");
+    const pkgList = document.getElementById("pkgList");
+    const zoneWrap = document.getElementById("zoneWrap");
+    const bankBox = document.getElementById("bankBox");
+
+    let activeGame = null;
+    let activePkg = null;
+
+    bankBox.innerHTML = `
+      <strong>بيانات التحويل (بنكك):</strong><br>
+      رقم الحساب: <strong>${JEDO_CONFIG.bankak.account}</strong><br>
+      الاسم: ${JEDO_CONFIG.bankak.name}
+    `;
+
+    JEDO_CONFIG.games.forEach(game => {
+      const card = document.createElement("div");
+      card.className = "game-card" + (game.comingSoon ? " soon" : "");
+      card.style.background = game.bg;
+      card.innerHTML = `<h3>${game.name}</h3><span class="badge">${game.tag}</span>`;
+      if (!game.comingSoon) card.onclick = () => openGame(game);
+      grid.appendChild(card);
+    });
+
+    function openGame(game) {
+      activeGame = game;
+      activePkg = game.packages[0] || null;
+      modalTitle.textContent = game.name;
+      zoneWrap.style.display = game.needsZone ? "block" : "none";
+      renderPackages();
+      orderModal.classList.add("open");
+    }
+
+    function renderPackages() {
+      pkgList.innerHTML = "";
+      activeGame.packages.forEach(pkg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pkg-btn" + (activePkg === pkg ? " selected" : "");
+        btn.innerHTML = `${pkg.name}<span class="pkg-price">${pkg.price}</span>`;
+        btn.onclick = () => { activePkg = pkg; renderPackages(); };
+        pkgList.appendChild(btn);
+      });
+    }
+
+    document.getElementById("closeModal").onclick = () => orderModal.classList.remove("open");
+    orderModal.onclick = e => { if (e.target === orderModal) orderModal.classList.remove("open"); };
+
+    document.getElementById("submitOrder").onclick = () => {
+      const playerId = document.getElementById("playerId").value.trim();
+      const zoneId = document.getElementById("zoneId").value.trim();
+      const trxRef = document.getElementById("trxRef").value.trim();
+
+      if (!activePkg) return alert("اختر باقة أولاً");
+      if (!playerId) return alert("أدخل معرف اللاعب");
+
+      const order = {
+        id: "JG-" + Date.now().toString().slice(-5),
+        game: activeGame.name,
+        pkg: activePkg.name,
+        price: activePkg.price,
+        playerId,
+        zoneId: activeGame.needsZone ? zoneId : "-",
+        trxRef: trxRef || "-",
+        status: "قيد الانتظار",
+        date: new Date().toLocaleString("ar-SD")
+      };
+
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      orders.unshift(order);
+      localStorage.setItem("jedo_orders", JSON.stringify(orders));
+
+      const msg =
+        `طلب جديد من Jedo Gameing (${order.id})\n` +
+        `اللعبة: ${order.game}\n` +
+        `الباقة: ${order.pkg}\n` +
+        `السعر: ${order.price}\n` +
+        `ID اللاعب: ${order.playerId}\n` +
+        (activeGame.needsZone ? `Zone ID: ${order.zoneId}\n` : "") +
+        `رقم العملية: ${order.trxRef}`;
+
+      window.open(`https://wa.me/${JEDO_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+      orderModal.classList.remove("open");
+      if (adminPanel.classList.contains("open")) renderOrders();
+    };
+
+    function openAdminPanel() {
+      adminPanel.classList.add("open");
+      renderOrders();
+      adminPanel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("openAdminBtn").onclick = () => loginModal.classList.add("open");
+    document.getElementById("closeLogin").onclick = () => loginModal.classList.remove("open");
+    document.getElementById("closeAdmin").onclick = () => adminPanel.classList.remove("open");
+
+    document.getElementById("loginBtn").onclick = () => {
+      const val = document.getElementById("passInput").value.trim();
+      if (val === JEDO_CONFIG.adminPass) {
+        loginModal.classList.remove("open");
+        document.getElementById("passInput").value = "";
+        openAdminPanel();
+      } else {
+        alert("كلمة السر غير صحيحة");
+      }
+    };
+
+    function renderOrders() {
+      const list = document.getElementById("ordersList");
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      if (!orders.length) {
+        list.innerHTML = "<p style='color:#94a3b8;'>لا توجد طلبات حتى الآن.</p>";
+        return;
+      }
+      list.innerHTML = orders.map((o, i) => `
+        <div class="order ${o.status === 'مكتمل' ? 'done' : ''}">
+          <strong>${o.id} - ${o.game} (${o.pkg})</strong> | <span style="color:#00d4ff;">${o.status}</span><br>
+          <small style="color:#94a3b8;">السعر: ${o.price} | ID: ${o.playerId} | Zone: ${o.zoneId} | عملية: ${o.trxRef} | ${o.date}</small>
+          <div class="actions">
+            ${o.status !== 'مكتمل' ? `<button class="btn-done" onclick="markDone(${i})">تحديد كمكتمل</button>` : ""}
+            <button class="btn-del" onclick="delOrder(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function markDone(i) {
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      orders[i].status = "مكتمل";
+      localStorage.setItem("jedo_orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function delOrder(i) {
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      orders.splice(i, 1);
+      localStorage.setItem("jedo_orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === JEDO_CONFIG.adminParam) openAdminPanel();
+  </script>
+</body>
+</html>
